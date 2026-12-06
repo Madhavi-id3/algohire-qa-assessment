@@ -89,7 +89,7 @@ The test case workbook contains designed test cases; it should not be interprete
 
 ## Walkthrough Video
 
-**Video link:** To be added before final submission.
+Video walkthrough: https://drive.google.com/file/d/1NCaJPMbC4YgGAVZgxn6VnZMkJnhDhlZQ/view?usp=sharing
 
 The walkthrough will demonstrate the API booking workflow, selected assertions and an important observed issue.
 
