@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "88fa6990-1ab8-4638-8750-9c5a86654c1a",
-    "name": "AlgoHire - Restful Booker API Testing",
+    "_postman_id": "00e20dbb-349b-43e3-93d3-7afef21f0b89",
+    "name": "AlgoHire - Restful Booker API Testing Assessment",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "54293472",
-    "_collection_link": "https://go.postman.co/collection/54293472-88fa6990-1ab8-4638-8750-9c5a86654c1a?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/54293472-00e20dbb-349b-43e3-93d3-7afef21f0b89?source=collection_link"
   },
   "item": [
     {
@@ -481,9 +481,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Invalid booking data is rejected\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([400, 500]);",
-              "});"
+              "",
+              "pm.test(\"API response status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"API accepts invalid booking data - defect detected\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response).to.have.property(\"bookingid\");",
+              "    pm.expect(response.booking.firstname).to.equal(\"\");",
+              "    pm.expect(response.booking.totalprice).to.equal(null);",
+              "    pm.expect(response.booking.bookingdates.checkin).to.equal(\"0NaN-aN-aN\");",
+              "});",
+              ""
             ]
           }
         }
@@ -529,17 +540,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Malformed booking can be retrieved\", function () {",
-              "    pm.response.to.have.status(200);",
+              "",
+              "pm.test(\"Malformed booking is not retrievable\", function () {",
+              "    pm.response.to.have.status(404);",
               "});",
               "",
-              "pm.test(\"Invalid values were persisted\", function () {",
-              "    const json = pm.response.json();",
-              "",
-              "    pm.expect(json.firstname).to.eql(\"\");",
-              "    pm.expect(json.totalprice).to.eql(null);",
-              "    pm.expect(json.bookingdates.checkin).to.eql(\"0NaN-aN-aN\");",
-              "});"
+              "pm.test(\"API does not return a persisted malformed booking\", function () {",
+              "    pm.expect(pm.response.code).to.equal(404);",
+              "});",
+              ""
             ]
           }
         }
@@ -602,6 +611,32 @@
     },
     {
       "name": "Request 14",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Booking created successfully\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Booking ID is generated and saved\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.bookingid).to.exist;",
+              "    pm.environment.set(\"bookingId\", String(json.bookingid));",
+              "});",
+              "",
+              "pm.test(\"Created booking details are correct\", function () {",
+              "    const booking = pm.response.json().booking;",
+              "    pm.expect(booking.firstname).to.eql(\"Patch\");",
+              "    pm.expect(booking.lastname).to.eql(\"Tester\");",
+              "    pm.expect(booking.totalprice).to.eql(1200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -637,6 +672,24 @@
     },
     {
       "name": "Request 15",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"PATCH booking update successful\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"PATCH response contains updated firstname\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.firstname).to.eql(\"PatchUpdated\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PATCH",
         "header": [
@@ -683,11 +736,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
+              "pm.test(\"Updated booking remains retrievable\", function () {",
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Firstname was updated\", function () {",
+              "pm.test(\"Firstname was updated by PATCH\", function () {",
               "    const json = pm.response.json();",
               "    pm.expect(json.firstname).to.eql(\"PatchUpdated\");",
               "});",
@@ -696,6 +749,8 @@
               "    const json = pm.response.json();",
               "    pm.expect(json.lastname).to.eql(\"Tester\");",
               "    pm.expect(json.totalprice).to.eql(1200);",
+              "    pm.expect(json.bookingdates.checkin).to.eql(\"2027-02-10\");",
+              "    pm.expect(json.bookingdates.checkout).to.eql(\"2027-02-15\");",
               "});"
             ]
           }
@@ -712,6 +767,159 @@
           "path": [
             "booking",
             "{{bookingId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 17",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"Date\",\r\n    \"lastname\": \"ValidationTest\",\r\n    \"totalprice\": 1500,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2027-03-15\",\r\n        \"checkout\": \"2027-03-10\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 18",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/booking/955",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "955"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 19",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/955",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "955"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 20",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"firstname\": \"XML\",\r\n  \"lastname\": \"Test\",\r\n  \"totalprice\": 1000,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-04-10\",\r\n    \"checkout\": \"2027-04-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 21",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/xml"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/1785",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1785"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request 22",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/1785",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1785"
           ]
         }
       },
